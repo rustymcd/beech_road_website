@@ -553,6 +553,27 @@ nav {
 
   <!-- Before/after sliders: add each new slider at the top of this list (newest first). -->
   <div class="ba-slider-wrap wide fade-in">
+    <h3 class="ba-slider-title">Backyard Greenhouse Installation</h3>
+    <p class="ba-instructions">← Drag the photo to compare before &amp; after →</p>
+    <div class="ba-slider" id="greenhouseSlider">
+      <div class="ba-img-container" style="aspect-ratio: 7/6;">
+        <img src="images/greenhouse-after.jpg" alt="Finished wood-framed greenhouse with clear panels and an entry ramp, set on stone curbs" class="ba-img-after">
+        <div class="ba-img-before-wrap">
+          <img src="images/greenhouse-before.jpg" alt="Empty stone-edged garden bed before the greenhouse was built" class="ba-img-before">
+        </div>
+        <div class="ba-divider">
+          <div class="ba-handle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 5l-6 7 6 7M16 5l6 7-6 7" stroke="#30011F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <span class="ba-label ba-label-before">Before</span>
+        <span class="ba-label ba-label-after">After</span>
+      </div>
+      <input type="range" min="0" max="100" value="50" class="ba-range" id="greenhouseRange" aria-label="Drag to compare before and after">
+    </div>
+  </div>
+
+  <div class="ba-slider-wrap wide fade-in">
     <h3 class="ba-slider-title">Bay Window Seat with Cedar Storage</h3>
     <p class="ba-instructions">← Drag the photo to compare before &amp; after →</p>
     <div class="ba-slider" id="windowSeatSlider">
@@ -1083,6 +1104,48 @@ I highly recommend Russell for any house carpentry work, and other handyman type
     containerW.addEventListener('touchend', () => draggingW = false);
 
     updateSliderW(windowSeatRange.value);
+  }
+
+  const greenhouseRange = document.getElementById('greenhouseRange');
+  if (greenhouseRange) {
+    const containerG = document.querySelector('#greenhouseSlider .ba-img-container');
+    const beforeWrapG = document.querySelector('#greenhouseSlider .ba-img-before-wrap');
+    const dividerG = document.querySelector('#greenhouseSlider .ba-divider');
+    const updateSliderG = (val) => {
+      val = Math.max(0, Math.min(100, val));
+      beforeWrapG.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      dividerG.style.left = val + '%';
+      greenhouseRange.value = val;
+    };
+    greenhouseRange.addEventListener('input', (e) => updateSliderG(e.target.value));
+
+    let draggingG = false;
+    const posToPercentG = (clientX) => {
+      const rect = containerG.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * 100;
+    };
+    containerG.addEventListener('mousedown', (e) => {
+      draggingG = true;
+      updateSliderG(posToPercentG(e.clientX));
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (draggingG) updateSliderG(posToPercentG(e.clientX));
+    });
+    window.addEventListener('mouseup', () => draggingG = false);
+
+    containerG.addEventListener('touchstart', (e) => {
+      draggingG = true;
+      updateSliderG(posToPercentG(e.touches[0].clientX));
+    });
+    containerG.addEventListener('touchmove', (e) => {
+      if (draggingG) {
+        updateSliderG(posToPercentG(e.touches[0].clientX));
+        e.preventDefault();
+      }
+    }, { passive: false });
+    containerG.addEventListener('touchend', () => draggingG = false);
+
+    updateSliderG(greenhouseRange.value);
   }
 </script>
 </body>
